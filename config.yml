@@ -1,0 +1,77 @@
+# UAV Containers Configuration
+# Version definitions and build configuration
+
+# Image metadata
+registry: "ghcr.io"
+namespace: "riccardo-enr"
+maintainer: "Riccardo Enrico"
+repo_url: "https://github.com/riccardo-enr/dockerfiles"
+
+# Version definitions
+versions:
+    ubuntu:
+        - "22.04"
+        - "24.04"
+    px4:
+        - version: "v1.16.1"
+          commit: "v1.16.1"
+    ros2:
+        - distro: "humble"
+          ubuntu: "22.04"
+        - distro: "jazzy"
+          ubuntu: "24.04"
+
+# Default user configuration
+user:
+    name: "dev"
+    uid: 1000
+    gid: 1000
+
+# Build targets for each image
+images:
+    base:
+        template: "base.dockerfile.jinja"
+        description: "Base Ubuntu image with common packages and non-root user"
+        matrix:
+            - ubuntu_version: "22.04"
+            - ubuntu_version: "24.04"
+        tags:
+            - "ubuntu-{{ ubuntu_version }}"
+
+    devtools:
+        template: "devtools.dockerfile.jinja"
+        description: "Development tools image (gdb, clang-tidy, python dev tools)"
+        base_image: "base"
+        matrix:
+            - ubuntu_version: "22.04"
+            - ubuntu_version: "24.04"
+        tags:
+            - "ubuntu-{{ ubuntu_version }}"
+
+    px4:
+        template: "px4.dockerfile.jinja"
+        description: "PX4 autopilot with DDS middleware"
+        base_image: "base"
+        matrix:
+            - version: "v1.16.1"
+              commit: "v1.16.1"
+              ubuntu_version: "22.04"
+            - version: "v1.16.1"
+              commit: "v1.16.1"
+              ubuntu_version: "24.04"
+        tags:
+            - "{{ version }}-ubuntu-{{ ubuntu_version }}"
+
+    ros2:
+        template: "ros2.dockerfile.jinja"
+        description: "ROS 2 with PX4 bridge"
+        base_image: "px4"
+        matrix:
+            - distro: "humble"
+              ubuntu_version: "22.04"
+              px4_version: "v1.16.1"
+            - distro: "jazzy"
+              ubuntu_version: "24.04"
+              px4_version: "v1.16.1"
+        tags:
+            - "{{ distro }}"
