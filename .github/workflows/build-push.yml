@@ -1,0 +1,293 @@
+name: Build and Push Images
+
+on:
+    push:
+        branches: [main]
+        paths:
+            - "generated/**"
+            - ".github/workflows/build-push.yml"
+    workflow_dispatch:
+        inputs:
+            image:
+                description: 'Image to build (or "all")'
+                required: false
+                default: "all"
+
+env:
+    REGISTRY: ghcr.io
+
+jobs:
+    # Build base images first (no dependencies)
+    build-base:
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            packages: write
+            security-events: write
+        strategy:
+            matrix:
+                include:
+                    - name: base
+                      dockerfile: generated/base/ubuntu-22.04.Dockerfile
+                      tag: ubuntu-22.04
+                    - name: base
+                      dockerfile: generated/base/ubuntu-24.04.Dockerfile
+                      tag: ubuntu-24.04
+
+        steps:
+            - uses: actions/checkout@v4
+
+            - name: Log in to GHCR
+              uses: docker/login-action@v3
+              with:
+                  registry: ${{ env.REGISTRY }}
+                  username: ${{ github.actor }}
+                  password: ${{ secrets.GITHUB_TOKEN }}
+
+            - name: Set up QEMU
+              uses: docker/setup-qemu-action@v3
+
+            - name: Set up Docker Buildx
+              uses: docker/setup-buildx-action@v3
+
+            - name: Extract metadata
+              id: meta
+              uses: docker/metadata-action@v5
+              with:
+                  images: ${{ env.REGISTRY }}/${{ github.repository_owner }}/uav-${{ matrix.name }}
+                  tags: |
+                      type=raw,value=${{ matrix.tag }}
+                      type=raw,value=${{ matrix.tag }}-${{ github.sha }}
+
+            - name: Build and push
+              uses: docker/build-push-action@v5
+              with:
+                  context: .
+                  file: ${{ matrix.dockerfile }}
+                  platforms: linux/amd64,linux/arm64
+                  push: true
+                  tags: ${{ steps.meta.outputs.tags }}
+                  labels: ${{ steps.meta.outputs.labels }}
+                  cache-from: type=gha
+                  cache-to: type=gha,mode=max
+
+            - name: Run Trivy vulnerability scanner
+              uses: aquasecurity/trivy-action@master
+              with:
+                  image-ref: ${{ env.REGISTRY }}/${{ github.repository_owner }}/uav-${{ matrix.name }}:${{ matrix.tag }}
+                  format: "sarif"
+                  output: "trivy-results.sarif"
+
+            - name: Upload Trivy scan results
+              uses: github/codeql-action/upload-sarif@v3
+              if: always()
+              with:
+                  sarif_file: "trivy-results.sarif"
+
+    # Build devtools (depends on base)
+    build-devtools:
+        needs: build-base
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            packages: write
+            security-events: write
+        strategy:
+            matrix:
+                include:
+                    - name: devtools
+                      dockerfile: generated/devtools/ubuntu-22.04.Dockerfile
+                      tag: ubuntu-22.04
+                    - name: devtools
+                      dockerfile: generated/devtools/ubuntu-24.04.Dockerfile
+                      tag: ubuntu-24.04
+
+        steps:
+            - uses: actions/checkout@v4
+
+            - name: Log in to GHCR
+              uses: docker/login-action@v3
+              with:
+                  registry: ${{ env.REGISTRY }}
+                  username: ${{ github.actor }}
+                  password: ${{ secrets.GITHUB_TOKEN }}
+
+            - name: Set up QEMU
+              uses: docker/setup-qemu-action@v3
+
+            - name: Set up Docker Buildx
+              uses: docker/setup-buildx-action@v3
+
+            - name: Extract metadata
+              id: meta
+              uses: docker/metadata-action@v5
+              with:
+                  images: ${{ env.REGISTRY }}/${{ github.repository_owner }}/uav-${{ matrix.name }}
+                  tags: |
+                      type=raw,value=${{ matrix.tag }}
+                      type=raw,value=${{ matrix.tag }}-${{ github.sha }}
+
+            - name: Build and push
+              uses: docker/build-push-action@v5
+              with:
+                  context: .
+                  file: ${{ matrix.dockerfile }}
+                  platforms: linux/amd64,linux/arm64
+                  push: true
+                  tags: ${{ steps.meta.outputs.tags }}
+                  labels: ${{ steps.meta.outputs.labels }}
+                  cache-from: type=gha
+                  cache-to: type=gha,mode=max
+                  build-args: |
+                      BASE_IMAGE=${{ env.REGISTRY }}/${{ github.repository_owner }}/uav-base:${{ matrix.tag }}
+
+            - name: Run Trivy vulnerability scanner
+              uses: aquasecurity/trivy-action@master
+              with:
+                  image-ref: ${{ env.REGISTRY }}/${{ github.repository_owner }}/uav-${{ matrix.name }}:${{ matrix.tag }}
+                  format: "sarif"
+                  output: "trivy-results.sarif"
+
+            - name: Upload Trivy scan results
+              uses: github/codeql-action/upload-sarif@v3
+              if: always()
+              with:
+                  sarif_file: "trivy-results.sarif"
+
+    # Build PX4 (depends on base) - amd64 only due to PX4 constraints
+    build-px4:
+        needs: build-base
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            packages: write
+            security-events: write
+        strategy:
+            matrix:
+                include:
+                    - name: px4
+                      dockerfile: generated/px4/v1.16.1-ubuntu-22.04.Dockerfile
+                      tag: v1.16.1-ubuntu-22.04
+                      base_tag: ubuntu-22.04
+                    - name: px4
+                      dockerfile: generated/px4/v1.16.1-ubuntu-24.04.Dockerfile
+                      tag: v1.16.1-ubuntu-24.04
+                      base_tag: ubuntu-24.04
+
+        steps:
+            - uses: actions/checkout@v4
+
+            - name: Log in to GHCR
+              uses: docker/login-action@v3
+              with:
+                  registry: ${{ env.REGISTRY }}
+                  username: ${{ github.actor }}
+                  password: ${{ secrets.GITHUB_TOKEN }}
+
+            - name: Set up Docker Buildx
+              uses: docker/setup-buildx-action@v3
+
+            - name: Extract metadata
+              id: meta
+              uses: docker/metadata-action@v5
+              with:
+                  images: ${{ env.REGISTRY }}/${{ github.repository_owner }}/uav-${{ matrix.name }}
+                  tags: |
+                      type=raw,value=${{ matrix.tag }}
+                      type=raw,value=${{ matrix.tag }}-${{ github.sha }}
+
+            - name: Build and push
+              uses: docker/build-push-action@v5
+              with:
+                  context: .
+                  file: ${{ matrix.dockerfile }}
+                  platforms: linux/amd64
+                  push: true
+                  tags: ${{ steps.meta.outputs.tags }}
+                  labels: ${{ steps.meta.outputs.labels }}
+                  cache-from: type=gha
+                  cache-to: type=gha,mode=max
+                  build-args: |
+                      BASE_IMAGE=${{ env.REGISTRY }}/${{ github.repository_owner }}/uav-base:${{ matrix.base_tag }}
+
+            - name: Run Trivy vulnerability scanner
+              uses: aquasecurity/trivy-action@master
+              with:
+                  image-ref: ${{ env.REGISTRY }}/${{ github.repository_owner }}/uav-${{ matrix.name }}:${{ matrix.tag }}
+                  format: "sarif"
+                  output: "trivy-results.sarif"
+
+            - name: Upload Trivy scan results
+              uses: github/codeql-action/upload-sarif@v3
+              if: always()
+              with:
+                  sarif_file: "trivy-results.sarif"
+
+    # Build ROS 2 (depends on PX4)
+    build-ros2:
+        needs: build-px4
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            packages: write
+            security-events: write
+        strategy:
+            matrix:
+                include:
+                    - name: ros2
+                      dockerfile: generated/ros2/humble-ubuntu-22.04.Dockerfile
+                      tag: humble
+                      base_tag: v1.16.1-ubuntu-22.04
+                    - name: ros2
+                      dockerfile: generated/ros2/jazzy-ubuntu-24.04.Dockerfile
+                      tag: jazzy
+                      base_tag: v1.16.1-ubuntu-24.04
+
+        steps:
+            - uses: actions/checkout@v4
+
+            - name: Log in to GHCR
+              uses: docker/login-action@v3
+              with:
+                  registry: ${{ env.REGISTRY }}
+                  username: ${{ github.actor }}
+                  password: ${{ secrets.GITHUB_TOKEN }}
+
+            - name: Set up Docker Buildx
+              uses: docker/setup-buildx-action@v3
+
+            - name: Extract metadata
+              id: meta
+              uses: docker/metadata-action@v5
+              with:
+                  images: ${{ env.REGISTRY }}/${{ github.repository_owner }}/uav-${{ matrix.name }}
+                  tags: |
+                      type=raw,value=${{ matrix.tag }}
+                      type=raw,value=${{ matrix.tag }}-${{ github.sha }}
+
+            - name: Build and push
+              uses: docker/build-push-action@v5
+              with:
+                  context: .
+                  file: ${{ matrix.dockerfile }}
+                  platforms: linux/amd64
+                  push: true
+                  tags: ${{ steps.meta.outputs.tags }}
+                  labels: ${{ steps.meta.outputs.labels }}
+                  cache-from: type=gha
+                  cache-to: type=gha,mode=max
+                  build-args: |
+                      BASE_IMAGE=${{ env.REGISTRY }}/${{ github.repository_owner }}/uav-px4:${{ matrix.base_tag }}
+
+            - name: Run Trivy vulnerability scanner
+              uses: aquasecurity/trivy-action@master
+              with:
+                  image-ref: ${{ env.REGISTRY }}/${{ github.repository_owner }}/uav-${{ matrix.name }}:${{ matrix.tag }}
+                  format: "sarif"
+                  output: "trivy-results.sarif"
+
+            - name: Upload Trivy scan results
+              uses: github/codeql-action/upload-sarif@v3
+              if: always()
+              with:
+                  sarif_file: "trivy-results.sarif"

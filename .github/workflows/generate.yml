@@ -1,0 +1,55 @@
+name: Generate Dockerfiles
+
+on:
+  push:
+    paths:
+      - 'templates/**'
+      - 'config.yml'
+      - 'generate.py'
+    branches:
+      - main
+  pull_request:
+    paths:
+      - 'templates/**'
+      - 'config.yml'
+      - 'generate.py'
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Generate Dockerfiles
+        run: python generate.py
+
+      - name: Check for changes
+        id: changes
+        run: |
+          git add generated/
+          if git diff --staged --quiet; then
+            echo "changed=false" >> $GITHUB_OUTPUT
+          else
+            echo "changed=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Commit generated files
+        if: steps.changes.outputs.changed == 'true' && github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "Auto-generate Dockerfiles [skip ci]"
+          git push
