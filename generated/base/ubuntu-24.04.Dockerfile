@@ -1,0 +1,57 @@
+# Generated from base.dockerfile.jinja
+# Date: 2026-01-24T22:04:18.981588
+# DO NOT EDIT - This file is auto-generated from templates/base.dockerfile.jinja
+
+FROM ubuntu:24.04
+
+LABEL maintainer="Riccardo Enrico"
+LABEL org.opencontainers.image.source="https://github.com/riccardo-enr/dockerfiles"
+LABEL org.opencontainers.image.description="Base Ubuntu image with common packages and non-root user"
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV LANG=C.UTF-8
+ENV LC_ALL=C.UTF-8
+
+# Install common system packages
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    # Essential tools
+    curl \
+    wget \
+    git \
+    vim \
+    nano \
+    # Build essentials
+    build-essential \
+    cmake \
+    pkg-config \
+    # Networking
+    ca-certificates \
+    gnupg \
+    lsb-release \
+    # Utilities
+    sudo \
+    locales \
+    tzdata \
+    unzip \
+    zip \
+    && rm -rf /var/lib/apt/lists/*
+
+# Generate locale
+RUN locale-gen en_US.UTF-8
+
+# Create non-root user
+ARG USERNAME=dev
+ARG USER_UID=1000
+ARG USER_GID=1000
+
+RUN groupadd --gid $USER_GID $USERNAME \
+    && useradd --uid $USER_UID --gid $USER_GID -m $USERNAME \
+    && echo "$USERNAME ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers.d/$USERNAME \
+    && chmod 0440 /etc/sudoers.d/$USERNAME
+
+# Set default user and workspace
+USER $USERNAME
+WORKDIR /home/$USERNAME/workspace
+
+# Default command
+CMD ["/bin/bash"]
