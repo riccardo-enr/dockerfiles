@@ -1,0 +1,42 @@
+# PX4 + ROS 2 Simulation Stack
+# Usage: docker compose -f docker-compose/simulation.yml up
+
+services:
+  px4-sitl:
+    image: ghcr.io/${NAMESPACE:-riccardo-enr}/uav-px4:v1.16.1-ubuntu-22.04
+    container_name: px4-sitl
+    environment:
+      - PX4_SIM_MODEL=gz_x500
+      - PX4_GZ_STANDALONE=1
+    volumes:
+      - px4-build:/opt/px4/build
+    network_mode: host
+    stdin_open: true
+    tty: true
+    command: bash -c "cd /opt/px4 && make px4_sitl gz_x500"
+
+  ros2:
+    image: ghcr.io/${NAMESPACE:-riccardo-enr}/uav-ros2:humble
+    container_name: ros2-bridge
+    depends_on:
+      - px4-sitl
+    environment:
+      - ROS_DOMAIN_ID=0
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+    volumes:
+      - ros2-ws:/home/dev/ros2_ws
+    network_mode: host
+    stdin_open: true
+    tty: true
+    command: bash -c "source /opt/ros/humble/setup.bash && source ~/ros2_ws/install/setup.bash && ros2 run micro_ros_agent micro_ros_agent udp4 --port 8888"
+
+  # Optional: MicroXRCE-DDS Agent
+  dds-agent:
+    image: ghcr.io/${NAMESPACE:-riccardo-enr}/uav-px4:v1.16.1-ubuntu-22.04
+    container_name: dds-agent
+    network_mode: host
+    command: MicroXRCEAgent udp4 -p 8888
+
+volumes:
+  px4-build:
+  ros2-ws:

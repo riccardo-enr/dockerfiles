@@ -1,0 +1,25 @@
+# ROS 2 Development Environment
+# Usage: docker compose -f docker-compose/ros2-dev.yml up -d
+#        docker compose -f docker-compose/ros2-dev.yml exec ros2 bash
+
+services:
+  ros2:
+    image: ghcr.io/${NAMESPACE:-riccardo-enr}/uav-ros2:${ROS_DISTRO:-humble}
+    container_name: ros2-dev
+    volumes:
+      - ../:/workspace
+      - ros2-ws:/home/dev/ros2_ws
+      - ~/.gitconfig:/home/dev/.gitconfig:ro
+    working_dir: /workspace
+    environment:
+      - DISPLAY=${DISPLAY:-}
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+      - TERM=xterm-256color
+    network_mode: host
+    stdin_open: true
+    tty: true
+    command: sleep infinity
+
+volumes:
+  ros2-ws:
