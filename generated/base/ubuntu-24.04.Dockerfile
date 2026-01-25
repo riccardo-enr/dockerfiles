@@ -1,5 +1,5 @@
 # Generated from base.dockerfile.jinja
-# Date: 2026-01-25T17:11:18.805091
+# Date: 2026-01-25T17:14:05.305591
 # DO NOT EDIT - This file is auto-generated from templates/base.dockerfile.jinja
 
 FROM ubuntu:24.04
