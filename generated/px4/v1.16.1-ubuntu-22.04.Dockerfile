@@ -1,5 +1,5 @@
 # Generated from px4.dockerfile.jinja
-# Date: 2026-01-25T21:15:06.758164
+# Date: 2026-01-25T21:41:35.351679
 # DO NOT EDIT - This file is auto-generated from templates/px4.dockerfile.jinja
 
 ARG BASE_IMAGE=ghcr.io/riccardo-enr/uav-devtools:ubuntu-22.04
@@ -86,8 +86,9 @@ RUN git clone https://github.com/eProsima/Micro-XRCE-DDS-Agent.git /tmp/Micro-XR
     && rm -rf /tmp/Micro-XRCE-DDS-Agent
 
 # Build PX4 SITL
+ENV PATH="${PX4_HOME}/Tools:/opt/venv/bin:${PATH}"
 WORKDIR ${PX4_HOME}
-RUN source /opt/venv/bin/activate && DONT_RUN=1 make px4_sitl
+RUN DONT_RUN=1 make px4_sitl
 
 # Set ownership for non-root user
 RUN chown -R dev:dev ${PX4_HOME}
@@ -97,7 +98,6 @@ USER dev
 
 # Environment setup
 ENV PX4_HOME=${PX4_HOME}
-ENV PATH="${PX4_HOME}/Tools:/opt/venv/bin:${PATH}"
 
 WORKDIR ${PX4_HOME}
 
