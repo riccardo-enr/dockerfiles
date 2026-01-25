@@ -40,7 +40,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN uv venv /opt/venv
 
 # Python dependencies for PX4
-RUN uv pip install --no-cache \
+RUN uv pip install --python /opt/venv --no-cache \
     argcomplete \
     cerberus \
     coverage \
