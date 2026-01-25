@@ -52,7 +52,7 @@ images:
     px4:
         template: "px4.dockerfile.jinja"
         description: "PX4 autopilot with DDS middleware"
-        base_image: "base"
+        base_image: "devtools"
         matrix:
             - version: "v1.16.1"
               commit: "v1.16.1"
