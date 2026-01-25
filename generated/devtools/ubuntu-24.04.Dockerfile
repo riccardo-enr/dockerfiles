@@ -1,5 +1,5 @@
 # Generated from devtools.dockerfile.jinja
-# Date: 2026-01-24T21:14:22.865947
+# Date: 2026-01-25T09:38:05.372575
 # DO NOT EDIT - This file is auto-generated from templates/devtools.dockerfile.jinja
 
 ARG BASE_IMAGE=ghcr.io/riccardo-enr/uav-base:ubuntu-24.04
@@ -35,13 +35,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Python Development Tools
 RUN apt-get update && apt-get install -y --no-install-recommends \
     python3 \
-    python3-pip \
-    python3-venv \
     python3-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Python dev tools
-RUN pip3 install --no-cache-dir \
+# Create Python virtual environment with uv and install dev tools
+RUN uv venv /opt/venv && \
+    uv pip install --no-cache \
     pytest \
     pytest-cov \
     black \
@@ -64,7 +63,28 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     # File tools
     ripgrep \
     fd-find \
+    # Neovim build dependencies
+    gettext \
+    cmake \
+    unzip \
+    curl \
     && rm -rf /var/lib/apt/lists/*
+
+# Install nodejs, nvm, and AI CLIs
+RUN curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.3/install.sh | bash \
+    && export NVM_DIR="$HOME/.nvm" \
+    && [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh" \
+    && nvm install 18 \
+    && npm install -g gemini-cli \
+    && npm install -g opencode-ai \
+    && curl -fsSL https://claude.ai/install.sh | bash
+
+# Install Neovim from source
+RUN git clone https://github.com/neovim/neovim.git --depth 1 --branch stable /tmp/neovim \
+    && cd /tmp/neovim \
+    && make CMAKE_BUILD_TYPE=Release \
+    && make install \
+    && rm -rf /tmp/neovim
 
 # Switch back to non-root user
 USER dev
@@ -72,6 +92,9 @@ USER dev
 # Configure ccache
 ENV PATH="/usr/lib/ccache:${PATH}"
 ENV CCACHE_DIR="/home/dev/.ccache"
+
+# Activate Python virtual environment
+ENV PATH="/opt/venv/bin:${PATH}"
 
 # Default command
 CMD ["/bin/bash"]

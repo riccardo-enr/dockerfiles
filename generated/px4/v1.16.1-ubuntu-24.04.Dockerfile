@@ -1,5 +1,5 @@
 # Generated from px4.dockerfile.jinja
-# Date: 2026-01-24T21:14:22.867910
+# Date: 2026-01-25T09:38:05.374569
 # DO NOT EDIT - This file is auto-generated from templates/px4.dockerfile.jinja
 
 ARG BASE_IMAGE=ghcr.io/riccardo-enr/uav-base:ubuntu-24.04
@@ -36,8 +36,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     bc \
     && rm -rf /var/lib/apt/lists/*
 
+# Create Python virtual environment with uv
+RUN uv venv /opt/venv
+
 # Python dependencies for PX4
-RUN pip3 install --no-cache-dir \
+RUN uv pip install --no-cache \
     argcomplete \
     cerberus \
     coverage \
@@ -94,7 +97,7 @@ USER dev
 
 # Environment setup
 ENV PX4_HOME=${PX4_HOME}
-ENV PATH="${PX4_HOME}/Tools:${PATH}"
+ENV PATH="${PX4_HOME}/Tools:/opt/venv/bin:${PATH}"
 
 WORKDIR ${PX4_HOME}
 

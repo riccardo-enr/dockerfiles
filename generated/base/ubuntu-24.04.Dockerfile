@@ -1,5 +1,5 @@
 # Generated from base.dockerfile.jinja
-# Date: 2026-01-24T21:14:22.864278
+# Date: 2026-01-25T09:38:05.370778
 # DO NOT EDIT - This file is auto-generated from templates/base.dockerfile.jinja
 
 FROM ubuntu:24.04
@@ -38,6 +38,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # Generate locale
 RUN locale-gen en_US.UTF-8
+
+# Install uv for Python package management
+RUN curl -LsSf https://astral.sh/uv/install.sh | sh && \
+    mv /root/.local/bin/uv /usr/local/bin/uv
 
 # Create non-root user
 ARG USERNAME=dev
