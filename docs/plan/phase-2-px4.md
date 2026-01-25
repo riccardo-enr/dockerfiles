@@ -18,7 +18,7 @@
 1. **PX4 Source Build**
    - Clone PX4-Autopilot at specific version/commit
    - Install dependencies (build tools, python packages)
-   - Build SITL target with `DONT_RUN=1 make px4_sitl_default`
+   - Build SITL target with `DONT_RUN=1 make px4_sitl`
 
 2. **DDS Middleware**
    - Micro-XRCE-DDS Agent built from source
@@ -73,7 +73,7 @@ python3 build.py px4
 
 # Test SITL
 docker run -it ghcr.io/<user>/uav-px4:v1.16.1 \
-  make px4_sitl_default
+  make px4_sitl
 ```
 
 ## Notes

@@ -87,7 +87,7 @@ RUN git clone https://github.com/eProsima/Micro-XRCE-DDS-Agent.git /tmp/Micro-XR
 
 # Build PX4 SITL
 WORKDIR ${PX4_HOME}
-RUN source /opt/venv/bin/activate && DONT_RUN=1 make px4_sitl_default
+RUN source /opt/venv/bin/activate && DONT_RUN=1 make px4_sitl
 
 # Set ownership for non-root user
 RUN chown -R dev:dev ${PX4_HOME}
