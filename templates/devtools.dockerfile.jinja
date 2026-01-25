@@ -40,7 +40,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # Create Python virtual environment with uv and install dev tools
 RUN uv venv /opt/venv && \
-    uv pip install --no-cache \
+    uv pip install --python /opt/venv --no-cache \
     pytest \
     pytest-cov \
     black \
