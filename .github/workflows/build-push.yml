@@ -35,7 +35,7 @@ jobs:
                       tag: ubuntu-24.04
 
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v6
 
             - name: Log in to GHCR
               uses: docker/login-action@v3
@@ -103,7 +103,7 @@ jobs:
                       tag: ubuntu-24.04
 
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v6
 
             - name: Log in to GHCR
               uses: docker/login-action@v3
@@ -175,7 +175,7 @@ jobs:
                       base_tag: ubuntu-24.04
 
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v6
 
             - name: Log in to GHCR
               uses: docker/login-action@v3
@@ -244,7 +244,7 @@ jobs:
                       base_tag: v1.16.1-ubuntu-24.04
 
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v6
 
             - name: Log in to GHCR
               uses: docker/login-action@v3
