@@ -1,5 +1,5 @@
 # Generated from devtools.dockerfile.jinja
-# Date: 2026-01-25T15:58:44.361870
+# Date: 2026-01-25T16:14:36.852215
 # DO NOT EDIT - This file is auto-generated from templates/devtools.dockerfile.jinja
 
 ARG BASE_IMAGE=ghcr.io/riccardo-enr/uav-base:ubuntu-24.04
@@ -40,7 +40,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # Create Python virtual environment with uv and install dev tools
 RUN uv venv /opt/venv && \
-    uv pip install --python /opt/venv --no-cache \
+    uv pip install --python /opt/venv/bin/python --no-cache \
     pytest \
     pytest-cov \
     black \
