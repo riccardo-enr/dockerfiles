@@ -1,5 +1,5 @@
 # Generated from devtools.dockerfile.jinja
-# Date: 2026-01-25T17:10:04.006224
+# Date: 2026-01-25T17:11:18.806602
 # DO NOT EDIT - This file is auto-generated from templates/devtools.dockerfile.jinja
 
 ARG BASE_IMAGE=ghcr.io/riccardo-enr/uav-base:ubuntu-22.04
@@ -70,11 +70,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Install nodejs and nvm
+# Install nodejs, nvm, and AI CLIs
 RUN curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.3/install.sh | bash \
     && export NVM_DIR="$HOME/.nvm" \
     && [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh" \
-    && nvm install 18
+    && nvm install 18 \
+    && npm install -g @google/gemini-cli \
+    && npm install -g @anthropic-ai/claude-code
 
 # Install Neovim from source
 RUN git clone https://github.com/neovim/neovim.git --depth 1 --branch stable /tmp/neovim \
