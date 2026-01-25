@@ -1,5 +1,5 @@
 # Generated from px4.dockerfile.jinja
-# Date: 2026-01-25T15:43:26.493830
+# Date: 2026-01-25T15:58:44.363697
 # DO NOT EDIT - This file is auto-generated from templates/px4.dockerfile.jinja
 
 ARG BASE_IMAGE=ghcr.io/riccardo-enr/uav-base:ubuntu-22.04
@@ -40,7 +40,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN uv venv /opt/venv
 
 # Python dependencies for PX4
-RUN uv pip install --no-cache \
+RUN uv pip install --python /opt/venv --no-cache \
     argcomplete \
     cerberus \
     coverage \
