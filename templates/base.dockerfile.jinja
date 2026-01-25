@@ -39,6 +39,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Generate locale
 RUN locale-gen en_US.UTF-8
 
+# Install uv for Python package management
+RUN curl -LsSf https://astral.sh/uv/install.sh | sh && \
+    mv /root/.local/bin/uv /usr/local/bin/uv
+
 # Create non-root user
 ARG USERNAME={{ username }}
 ARG USER_UID={{ user_uid }}
