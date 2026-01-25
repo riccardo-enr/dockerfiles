@@ -1,5 +1,5 @@
 # Generated from base.dockerfile.jinja
-# Date: 2026-01-25T11:08:59.514677
+# Date: 2026-01-25T14:29:55.894029
 # DO NOT EDIT - This file is auto-generated from templates/base.dockerfile.jinja
 
 FROM ubuntu:24.04
@@ -49,7 +49,9 @@ ARG USER_UID=1000
 ARG USER_GID=1000
 
 RUN groupadd --gid $USER_GID $USERNAME 2>/dev/null || true \
-    && useradd --uid $USER_UID --gid $USER_GID -m $USERNAME 2>/dev/null || useradd --uid $USER_UID -m $USERNAME \
+    && useradd --uid $USER_UID --gid $USER_GID -m $USERNAME 2>/dev/null || \
+       (getent group $USER_GID >/dev/null && useradd -g $USER_GID -m $USERNAME 2>/dev/null) || \
+       useradd -m $USERNAME \
     && echo "$USERNAME ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers.d/$USERNAME \
     && chmod 0440 /etc/sudoers.d/$USERNAME
 

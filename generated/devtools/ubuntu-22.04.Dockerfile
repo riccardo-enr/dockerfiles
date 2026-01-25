@@ -1,5 +1,5 @@
 # Generated from devtools.dockerfile.jinja
-# Date: 2026-01-25T11:08:59.516230
+# Date: 2026-01-25T14:29:55.895922
 # DO NOT EDIT - This file is auto-generated from templates/devtools.dockerfile.jinja
 
 ARG BASE_IMAGE=ghcr.io/riccardo-enr/uav-base:ubuntu-22.04
