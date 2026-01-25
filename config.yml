@@ -1,5 +1,6 @@
 # UAV Containers Configuration
 # Version definitions and build configuration
+# Testing workflow trigger
 
 # Image metadata
 registry: "ghcr.io"
