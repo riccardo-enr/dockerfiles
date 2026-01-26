@@ -34,7 +34,7 @@ def build_image(
     dockerfile: Path,
     config: dict,
     image_name: str,
-    tag: str = None,
+    tag: str | None = None,
     push: bool = False,
     no_cache: bool = False,
 ) -> bool:
