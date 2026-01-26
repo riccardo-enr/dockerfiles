@@ -21,7 +21,9 @@ def load_config(config_path: str = "config.yml") -> dict:
         return yaml.safe_load(f)
 
 
-def get_template_context(config: dict, image_name: str, variant: dict = None) -> dict:
+def get_template_context(
+    config: dict, image_name: str, variant: dict | None = None
+) -> dict:
     """Build template context from config and optional variant."""
     # Default ubuntu version (first in list if it's a list)
     ubuntu_versions = config["versions"]["ubuntu"]
@@ -54,7 +56,7 @@ def generate_dockerfile(
     image_name: str,
     image_config: dict,
     output_dir: Path,
-    variant: dict = None,
+    variant: dict | None = None,
 ) -> Path:
     """Generate a single Dockerfile from template."""
     template = env.get_template(image_config["template"])
@@ -93,7 +95,7 @@ def generate_dockerfile(
     return output_path
 
 
-def generate_all(config: dict, images: list = None):
+def generate_all(config: dict, images: list | None = None):
     """Generate Dockerfiles for all or specified images."""
     env = Environment(loader=FileSystemLoader("templates"))
     output_dir = Path("generated")
