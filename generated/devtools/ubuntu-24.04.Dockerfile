@@ -1,5 +1,5 @@
 # Generated from devtools.dockerfile.jinja
-# Date: 2026-01-26T09:35:18.422100
+# Date: 2026-01-26T11:33:00.414823
 # DO NOT EDIT - This file is auto-generated from templates/devtools.dockerfile.jinja
 
 ARG BASE_IMAGE=ghcr.io/riccardo-enr/uav-base:ubuntu-24.04
@@ -85,6 +85,10 @@ RUN git clone https://github.com/neovim/neovim.git --depth 1 --branch stable /tm
     && make CMAKE_BUILD_TYPE=Release \
     && make install \
     && rm -rf /tmp/neovim
+
+# Create ccache directory and set ownership
+RUN mkdir -p /home/dev/.ccache && \
+    chown -R dev:$(id -gn dev) /home/dev/.ccache
 
 # Switch back to non-root user
 USER dev
