@@ -2,7 +2,7 @@
 # Date: 2026-01-26T10:58:12.793496
 # DO NOT EDIT - This file is auto-generated from templates/base.dockerfile.jinja
 
-FROM ubuntu:22.04
+FROM ubuntu:24.04
 
 LABEL maintainer="Riccardo Enrico"
 LABEL org.opencontainers.image.source="https://github.com/riccardo-enr/dockerfiles"
