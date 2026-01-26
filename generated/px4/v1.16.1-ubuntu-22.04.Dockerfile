@@ -1,5 +1,5 @@
 # Generated from px4.dockerfile.jinja
-# Date: 2026-01-26T09:33:12.281006
+# Date: 2026-01-26T09:35:18.424321
 # DO NOT EDIT - This file is auto-generated from templates/px4.dockerfile.jinja
 
 ARG BASE_IMAGE=ghcr.io/riccardo-enr/uav-devtools:ubuntu-22.04
@@ -37,7 +37,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Create Python virtual environment with uv
-RUN uv venv /opt/venv
+RUN uv venv --python 3.12 --system-site-packages /opt/venv
 
 # Python dependencies for PX4
 RUN uv pip install --python /opt/venv/bin/python --no-cache \
@@ -91,7 +91,7 @@ WORKDIR ${PX4_HOME}
 RUN DONT_RUN=1 make px4_sitl
 
 # Set ownership for non-root user
-RUN chown -R dev:dev ${PX4_HOME}
+RUN chown -R dev:$(id -gn dev) ${PX4_HOME}
 
 # Switch back to non-root user
 USER dev
