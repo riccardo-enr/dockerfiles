@@ -35,7 +35,7 @@ jobs:
 
       # Rebuild base images with no cache to get security updates
       - name: Rebuild base Ubuntu 22.04
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v6
         with:
           context: .
           file: generated/base/ubuntu-22.04.Dockerfile
@@ -47,7 +47,7 @@ jobs:
             ${{ env.REGISTRY }}/${{ github.repository_owner }}/uav-base:ubuntu-22.04-${{ github.sha }}
 
       - name: Rebuild base Ubuntu 24.04
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v6
         with:
           context: .
           file: generated/base/ubuntu-24.04.Dockerfile
